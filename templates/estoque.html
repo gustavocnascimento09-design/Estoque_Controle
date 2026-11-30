@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<header class="cabecalho">
+    <div>
+        <h1>Controle de Estoque</h1>
+        <p>Gerenciamento de produtos do supermercado</p>
+    </div>
+</header>
+
+<section class="resumo">
+
+    <div class="card-resumo">
+        <span>Total de produtos</span>
+        <h2>{{ total }}</h2>
+    </div>
+
+    <div class="card-resumo alerta">
+        <span>Estoque baixo</span>
+        <h2>{{ baixo }}</h2>
+    </div>
+
+</section>
+
+<form method="GET" class="busca">
+    <input type="text" name="busca"
+           placeholder="Pesquisar produto..."
+           value="{{ busca }}">
+
+    <button type="submit">Pesquisar</button>
+</form>
+
+<section class="tabela-container">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Quantidade</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for produto in produtos %}
+            <tr>
+                <td>{{ produto.codigo }}</td>
+                <td>{{ produto.nome }}</td>
+                <td>{{ produto.categoria }}</td>
+                <td>R$ {{ produto.preco|floatformat:2 }}</td>
+                <td>{{ produto.quantidade }}</td>
+
+                <td>
+                    {% if produto.quantidade == 0 %}
+                        <span class="status esgotado">Esgotado</span>
+                    {% elif produto.quantidade <= produto.estoque_minimo %}
+                        <span class="status baixo">Estoque baixo</span>
+                    {% else %}
+                        <span class="status normal">Normal</span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="6" class="vazio">
+                    Nenhum produto encontrado.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+</section>
+
+{% endblock %}

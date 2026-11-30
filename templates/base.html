@@ -1,0 +1,93 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Estoque | Supermercado</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <script>
+        const temaSalvo = localStorage.getItem('tema') || 'claro';
+        document.documentElement.setAttribute('data-tema', temaSalvo);
+    </script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            SUPERMERCADO <span>ESTOQUE</span>
+        </div>
+
+        <div class="nav-direita">
+
+            <span class="usuario">
+                {% if usuario.is_authenticated %}
+                    {{ usuario.username }}
+                {% else %}
+                    Visitante
+                {% endif %}
+            </span>
+
+            <button id="tema" class="botao-tema" onclick="alternarTema()">
+                🌙 Modo escuro
+            </button>
+
+            {% if usuario.is_authenticated %}
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="botao-sair">
+                        Sair da conta
+                    </button>
+                </form>
+            {% endif %}
+
+            <a href="{% url 'admin:login' %}" class="botao-admin">
+                Acessar Admin
+            </a>
+
+        </div>
+
+    </nav>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        Sistema de Controle de Estoque
+    </footer>
+
+    <script>
+        function atualizarBotao() {
+            const escuro =
+                document.documentElement.getAttribute('data-tema') === 'escuro';
+
+            document.getElementById('tema').textContent =
+                escuro ? '☀️ Modo claro' : '🌙 Modo escuro';
+        }
+
+        function alternarTema() {
+            const atual =
+                document.documentElement.getAttribute('data-tema');
+
+            const novo = atual === 'escuro' ? 'claro' : 'escuro';
+
+            document.documentElement.setAttribute('data-tema', novo);
+            localStorage.setItem('tema', novo);
+
+            atualizarBotao();
+        }
+
+        atualizarBotao();
+    </script>
+
+</body>
+</html>
